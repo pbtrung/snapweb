@@ -198,6 +198,23 @@ describe('Group', () => {
     expect(screen.queryByRole('img', { name: 'Path' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['file:///music/Caf%C3%A9%20%231.ogg', 'file:///music/Café #1.ogg'],
+    ['file:///music/A+B.ogg', 'file:///music/A+B.ogg'],
+    ['file:///music/100%.ogg', 'file:///music/100%.ogg'],
+    ['file:///music/A%2520B.ogg', 'file:///music/A%20B.ogg'],
+  ])('displays the track path from %s', (url, path) => {
+    ws.receive({
+      jsonrpc: '2.0',
+      method: 'Stream.OnProperties',
+      params: { id: 's1', properties: { metadata: { url } } },
+    });
+    renderGroup('g1');
+
+    expect(screen.getByRole('img', { name: 'Path' })).toBeInTheDocument();
+    expect(screen.getByText(path)).toBeInTheDocument();
+  });
+
   it('switches the stream from the selector', async () => {
     renderGroup('g1');
     await userEvent.click(screen.getByRole('button', { name: 'Active stream: s1' }));

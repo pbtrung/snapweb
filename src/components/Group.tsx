@@ -39,6 +39,14 @@ function formatDuration(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
+function formatTrackUrl(url: string): string {
+  try {
+    return decodeURIComponent(url);
+  } catch {
+    return url;
+  }
+}
+
 export default function Group(props: GroupProps) {
   const [, setUpdate] = useState(0);
   const volumeDrag = useRef<VolumeDrag | null>(null);
@@ -181,7 +189,7 @@ export default function Group(props: GroupProps) {
                         <dt>
                           <FolderOpen size={14} role="img" aria-label="Path" />
                         </dt>
-                        <dd>{metadata.url}</dd>
+                        <dd>{formatTrackUrl(metadata.url)}</dd>
                       </>
                     )}
                   </dl>
